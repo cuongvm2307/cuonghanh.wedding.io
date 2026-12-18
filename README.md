@@ -1,12 +1,12 @@
 # Album gia đình Cường & Hạnh
 
 Trang web lưu giữ ảnh và video của gia đình theo dòng thời gian, chạy trên GitHub Pages
-tại **https://cuonghanh.wedding.io**. Không cần máy chủ hay dịch vụ trả phí: ảnh/video
+tại **https://cuongvm2307.github.io/cuonghanh.wedding.io/**. Không cần máy chủ hay dịch vụ trả phí: ảnh/video
 được lưu thẳng vào repo này.
 
 ## Cách dùng
 
-1. Mở **https://cuonghanh.wedding.io/upload.html** (nút **＋ Thêm ảnh** ở góc trên).
+1. Mở **https://cuongvm2307.github.io/cuonghanh.wedding.io/upload.html** (nút **＋ Thêm ảnh** ở góc trên).
 2. Lần đầu trên mỗi thiết bị: dán *mã truy cập GitHub* (hướng dẫn tạo mã có ngay trên trang:
    fine-grained token, chỉ chọn repo này, quyền **Contents: Read and write**).
 3. Chọn hoặc kéo thả ảnh/video → nhập tiêu đề, ghi chú → **Lưu**.
@@ -31,3 +31,9 @@ tại **https://cuonghanh.wedding.io**. Không cần máy chủ hay dịch vụ 
 - **Repo đang ở chế độ công khai**, nên mọi ảnh/video tải lên đều xem được công khai.
 - GitHub giới hạn mỗi file ≤ 100MB và khuyến nghị cả repo dưới ~1–5GB. Video dài nên nén trước.
 - Mã truy cập chỉ được lưu trong trình duyệt của thiết bị đó; bấm *Ngắt kết nối* để xoá.
+
+## Dùng tên miền riêng (tuỳ chọn)
+
+Nếu sau này mua tên miền (ví dụ `cuonghanh.com`): trỏ bản ghi DNS về GitHub Pages
+(CNAME `www` → `cuongvm2307.github.io`, hoặc bản ghi A tới các IP của GitHub Pages),
+rồi nhập tên miền ở **Settings → Pages → Custom domain** của repo.
