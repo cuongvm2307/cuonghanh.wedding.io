@@ -7,6 +7,11 @@
   const TOKEN_KEY = 'familyAlbum.token';
 
   let store = null;
+  const embedded = window.parent !== window && document.body.classList.contains('embed');
+  // Báo cho trang chủ (khi mở trong khung tải lên) biết dữ liệu đã thay đổi
+  function notifyParent(msg) {
+    if (embedded) window.parent.postMessage({ source: 'family-upload', ...msg }, location.origin);
+  }
   let items = []; // { id, file, kind, date, takenAt, preview, error }
   let busy = false;
 
@@ -302,7 +307,7 @@
     if (!store || busy) return;
     const valid = items.filter((i) => !i.error && i.date);
     if (!valid.length) return;
-    busy = true; updateButtons();
+    busy = true; updateButtons(); notifyParent({ type: 'busy', busy: true });
     const bar = $('progress'); const fill = bar.firstElementChild;
     bar.classList.add('show'); fill.style.width = '0%';
     const title = $('title').value.trim();
@@ -345,12 +350,13 @@
       const nImg = prepared.filter((p) => p.media.type === 'image').length;
       const nVid = prepared.length - nImg;
       const msg = `Thêm kỷ niệm${title ? ': ' + title : ''} (${[nImg && nImg + ' ảnh', nVid && nVid + ' video'].filter(Boolean).join(', ')})`;
-      await store.commit({
+      const res = await store.commit({
         message: msg,
         files,
         mutate: (tl) => { tl.events.push(...newEvents); tl.events = F.sortEvents(tl.events); return tl; },
       });
       fill.style.width = '100%';
+      notifyParent({ type: 'timeline', timeline: res.timeline, added: prepared.length });
       status('uploadStatus',
         `🎉 Đã lưu ${prepared.length} file vào ${newEvents.length} khoảnh khắc. ` +
         'Trang web sẽ cập nhật sau khoảng 1–2 phút. <a href="./">Xem dòng thời gian →</a>', 'ok');
@@ -362,7 +368,7 @@
       console.error(e);
       status('uploadStatus', '❌ ' + esc(e.message || String(e)) + '<br>Chưa có gì được lưu, bạn có thể thử lại.', 'err');
     } finally {
-      busy = false; updateButtons();
+      busy = false; updateButtons(); notifyParent({ type: 'busy', busy: false });
       setTimeout(() => bar.classList.remove('show'), 1500);
     }
   };
@@ -475,6 +481,7 @@
     try {
       const res = await store.commit({ message, files, mutate });
       timeline = res.timeline;
+      notifyParent({ type: 'timeline', timeline: res.timeline });
       renderManage();
       status('manageStatus', '✅ Đã lưu. Trang web sẽ cập nhật sau khoảng 1–2 phút.', 'ok');
     } catch (e) {

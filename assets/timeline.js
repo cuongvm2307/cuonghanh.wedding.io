@@ -19,13 +19,17 @@
   fetch(`${C.timelinePath}?t=${Date.now()}`, { cache: 'no-store' })
     .then((r) => (r.ok ? r.json() : { events: [] }))
     .catch(() => ({ events: [] }))
-    .then((data) => {
-      state.events = F.sortEvents((data.events || []).filter((e) => e.media && e.media.length));
-      renderStats();
-      renderHero();
-      renderYearChips();
-      render();
-    });
+    .then((data) => setEvents(data, true));
+
+  function setEvents(data, first) {
+    state.events = F.sortEvents((data.events || []).filter((e) => e.media && e.media.length));
+    const years = new Set(state.events.map((e) => e.date.slice(0, 4)));
+    if (state.year !== 'all' && !years.has(state.year)) state.year = 'all';
+    renderStats();
+    if (first) renderHero();
+    renderYearChips();
+    render();
+  }
 
   // ---------- Thống kê & ảnh bìa ----------
   function renderStats() {
@@ -55,8 +59,8 @@
 
   // ---------- Bộ lọc ----------
   function renderYearChips() {
+    $('toolbar').hidden = !state.events.length;
     if (!state.events.length) return;
-    $('toolbar').hidden = false;
     const years = [...new Set(state.events.map((e) => e.date.slice(0, 4)))];
     $('yearChips').innerHTML = ['all', ...years].map((y) =>
       `<button class="chip" data-year="${y}" aria-pressed="${y === state.year}">${y === 'all' ? 'Mọi năm' : y}</button>`).join('');
@@ -231,4 +235,58 @@
     if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
     tx = null;
   });
+  // ---------- Tải lên ngay trên trang chủ ----------
+  let uploading = false;
+  function openUpload() {
+    const fr = $('uploadFrame');
+    if (!fr.getAttribute('src')) fr.src = 'upload.html?embed=1';
+    $('uploadSheet').hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+  function closeUpload() {
+    if (uploading && !confirm('Đang tải lên, đóng lại sẽ huỷ. Bạn chắc chứ?')) return;
+    if (uploading) { $('uploadFrame').src = 'upload.html?embed=1'; uploading = false; }
+    $('uploadSheet').hidden = true;
+    document.body.style.overflow = '';
+  }
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-open-upload]');
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    openUpload();
+  });
+  $('sheetClose').onclick = closeUpload;
+  $('uploadSheet').addEventListener('click', (e) => { if (e.target.id === 'uploadSheet') closeUpload(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !$('uploadSheet').hidden) closeUpload();
+  });
+
+  window.addEventListener('message', (e) => {
+    if (e.origin !== location.origin || !e.data || e.data.source !== 'family-upload') return;
+    if (e.data.type === 'busy') uploading = e.data.busy;
+    if (e.data.type === 'timeline') {
+      setEvents(e.data.timeline);
+      if (e.data.added) {
+        toast(`🎉 Đã thêm ${e.data.added} ảnh/video vào dòng thời gian`);
+        setTimeout(() => { if (!uploading) closeUpload(); }, 1200);
+      }
+    }
+  });
+
+  function toast(text) {
+    const t = $('toast');
+    t.textContent = text; t.hidden = false;
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => { t.hidden = true; }, 4000);
+  }
+
+  // Ảnh vừa tải lên chưa có trên GitHub Pages (cần 1–2 phút) -> lấy tạm trực tiếp từ GitHub
+  document.addEventListener('error', (e) => {
+    const el = e.target;
+    if (!(el instanceof HTMLImageElement || el instanceof HTMLVideoElement)) return;
+    const src = el.getAttribute('src') || '';
+    if (el.dataset.fb || /^(https?:|data:|blob:)/.test(src) || !src.startsWith(C.mediaDir + '/')) return;
+    el.dataset.fb = '1';
+    el.src = `https://raw.githubusercontent.com/${C.owner}/${C.repo}/${C.branch}/${src}`;
+  }, true);
 })();
