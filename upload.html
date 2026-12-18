@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thêm kỷ niệm</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9D%A4%EF%B8%8F%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./">← Về <span>dòng thời gian</span></a>
+  </header>
+
+  <main class="page">
+    <h1>Thêm kỷ niệm</h1>
+    <p class="lead">Ảnh và video được lưu vào kho GitHub của trang và tự sắp xếp theo ngày.</p>
+
+    <!-- Bước 1: kết nối -->
+    <section class="card" id="connectCard">
+      <h2><span class="step">1</span> Kết nối kho lưu trữ</h2>
+      <p class="hint" id="connectHint">Chỉ cần làm một lần trên mỗi thiết bị. Mã được lưu trong trình duyệt này, không gửi đi đâu khác ngoài GitHub.</p>
+      <div id="connectForm">
+        <div class="field">
+          <label for="token">Mã truy cập GitHub (Personal access token)</label>
+          <input id="token" type="password" autocomplete="off" placeholder="github_pat_…">
+        </div>
+        <details class="help">
+          <summary>Cách tạo mã truy cập (2 phút)</summary>
+          <ol>
+            <li>Mở <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a> (đăng nhập tài khoản sở hữu repo).</li>
+            <li>Đặt tên, ví dụ <code>album-gia-dinh</code>; chọn thời hạn (có thể chọn <em>No expiration</em>).</li>
+            <li>Mục <b>Repository access</b> → <b>Only select repositories</b> → chọn repo <code id="repoName"></code>.</li>
+            <li>Mục <b>Permissions → Repository permissions → Contents</b> → chọn <b>Read and write</b>.</li>
+            <li>Bấm <b>Generate token</b>, sao chép mã và dán vào ô trên.</li>
+          </ol>
+        </details>
+        <div class="actions" style="margin-top:14px">
+          <button class="btn primary" id="connectBtn">Kết nối</button>
+        </div>
+      </div>
+      <div id="connectedBox" hidden>
+        <div class="actions">
+          <span id="connectedText"></span>
+          <button class="btn small" id="disconnectBtn">Ngắt kết nối</button>
+        </div>
+      </div>
+      <div class="status" id="connectStatus"></div>
+    </section>
+
+    <!-- Bước 2: tải lên -->
+    <section class="card" id="uploadCard">
+      <h2><span class="step">2</span> Chọn ảnh &amp; video</h2>
+      <p class="hint">Ngày chụp được tự đọc từ ảnh (nếu có). Bạn có thể sửa ngày dưới mỗi ảnh.</p>
+
+      <label class="dropzone" id="dropzone">
+        <div class="big">📷</div>
+        <b>Bấm để chọn hoặc kéo thả ảnh / video vào đây</b>
+        <p>JPG, PNG, HEIC, WEBP, MP4, MOV… — mỗi file tối đa <span id="maxMB"></span>MB</p>
+        <input type="file" id="fileInput" accept="image/*,video/*" multiple hidden>
+      </label>
+      <div class="files" id="files"></div>
+
+      <div id="detailsBox" hidden style="margin-top:20px">
+        <div class="field">
+          <label for="title">Tiêu đề khoảnh khắc</label>
+          <input id="title" maxlength="120" placeholder="Ví dụ: Sinh nhật con tròn 1 tuổi">
+        </div>
+        <div class="field">
+          <label for="desc">Ghi chú / câu chuyện (không bắt buộc)</label>
+          <textarea id="desc" rows="3" placeholder="Hôm ấy trời nắng đẹp, cả nhà…"></textarea>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="eventDate">Ngày của khoảnh khắc</label>
+            <input id="eventDate" type="date">
+          </div>
+          <div class="field" style="justify-content:flex-end">
+            <label class="check"><input type="checkbox" id="splitByDate">
+              <span>Tách thành nhiều khoảnh khắc theo ngày chụp của từng ảnh</span></label>
+          </div>
+        </div>
+        <label class="check"><input type="checkbox" id="compress" checked>
+          <span>Nén ảnh (cạnh dài tối đa <span id="maxPx"></span>px) — khuyên dùng để trang tải nhanh và tiết kiệm dung lượng</span></label>
+
+        <div class="actions" style="margin-top:8px">
+          <button class="btn primary" id="uploadBtn">⤴ Lưu vào dòng thời gian</button>
+          <button class="btn" id="clearBtn">Bỏ chọn tất cả</button>
+        </div>
+        <div class="progress" id="progress"><div></div></div>
+      </div>
+      <div class="status" id="uploadStatus"></div>
+    </section>
+
+    <!-- Bước 3: quản lý -->
+    <section class="card" id="manageCard">
+      <h2><span class="step">3</span> Quản lý kỷ niệm đã lưu</h2>
+      <p class="hint">Sửa tiêu đề, ngày, ghi chú hoặc xoá ảnh/video đã tải lên.</p>
+      <div class="actions" style="margin-bottom:12px">
+        <button class="btn small" id="reloadBtn">↻ Tải danh sách</button>
+      </div>
+      <div class="manage-list" id="manageList"></div>
+      <div class="status" id="manageStatus"></div>
+    </section>
+  </main>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/common.js"></script>
+  <script src="assets/github.js"></script>
+  <script src="assets/upload.js"></script>
+</body>
+</html>
