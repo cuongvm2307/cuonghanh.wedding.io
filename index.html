@@ -15,7 +15,7 @@
   <header class="topbar">
     <a class="brand" href="./" id="brand">Gia đình <span>Cường &amp; Hạnh</span></a>
     <nav class="nav">
-      <a class="btn small primary" href="upload.html">＋ Thêm ảnh</a>
+      <a class="btn small primary" href="upload.html" data-open-upload>＋ Thêm ảnh</a>
     </nav>
   </header>
 
@@ -45,6 +45,20 @@
   </main>
 
   <footer>Được làm với ❤️ cho gia đình nhỏ của chúng mình</footer>
+
+  <a class="fab" href="upload.html" data-open-upload aria-label="Thêm ảnh / video">＋</a>
+
+  <div class="sheet" id="uploadSheet" role="dialog" aria-modal="true" aria-label="Thêm kỷ niệm" hidden>
+    <div class="sheet-panel">
+      <div class="sheet-head">
+        <b>Thêm kỷ niệm</b>
+        <button class="lb-btn sheet-close" id="sheetClose" aria-label="Đóng">✕</button>
+      </div>
+      <iframe id="uploadFrame" title="Tải ảnh và video lên"></iframe>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
 
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Xem ảnh">
     <div class="lb-stage" id="lbStage"></div>
