@@ -13,10 +13,14 @@ window.SITE_CONFIG = {
   timelinePath: 'data/timeline.json',
   mediaDir: 'media',
 
-  // Nén ảnh trước khi tải lên (giúp trang nhanh và tiết kiệm dung lượng)
-  maxImageSize: 2560, // cạnh dài tối đa (px) của ảnh gốc sau khi nén
-  thumbSize: 720, // cạnh dài của ảnh thu nhỏ hiển thị trên dòng thời gian
-  jpegQuality: 0.86,
+  // Nén ảnh trước khi tải lên: lưu được nhiều ảnh nhất trong giới hạn 1GB của GitHub Pages.
+  // Ảnh được lưu dạng WebP (nhẹ hơn JPG ~2 lần); trình duyệt không hỗ trợ thì dùng JPG.
+  maxImageSize: 1920, // cạnh dài tối đa (px) của ảnh xem phóng to — đủ nét cho màn hình Full HD
+  imageQuality: 0.8, // chất lượng ảnh xem phóng to (0–1)
+  thumbSize: 640, // cạnh dài của ảnh thu nhỏ hiển thị trên dòng thời gian
+  thumbQuality: 0.72,
+  useWebP: true,
+  jpegQuality: 0.8, // chất lượng khi phải dùng JPG
 
   // GitHub chỉ nhận mỗi file tối đa 100MB
   maxFileMB: 95,

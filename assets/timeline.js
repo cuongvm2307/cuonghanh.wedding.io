@@ -146,7 +146,8 @@
     ev.media.forEach((m) => flatMedia.push({ ...m, caption: `${ev.title ? ev.title + ' · ' : ''}${F.formatDate(m.takenAt || ev.date)}` }));
 
     const tiles = shown.map((m, i) => {
-      const thumb = m.thumb || m.src;
+      // ảnh duy nhất hiển thị khổ lớn -> dùng ảnh đầy đủ cho nét; nhiều ảnh -> ảnh thu nhỏ
+      const thumb = shown.length === 1 && m.type === 'image' ? m.src : (m.thumb || m.src);
       const last = i === shown.length - 1 && extra > 0;
       return `<button class="tile" data-i="${startIndex + i}" aria-label="Xem ${m.type === 'video' ? 'video' : 'ảnh'}">
         ${m.type === 'video' && !m.thumb

@@ -215,7 +215,8 @@
     });
   }
 
-  function drawScaled(source, w, h, max, quality) {
+  // Vẽ lại ảnh với cạnh dài tối đa `max`, xuất WebP (nếu trình duyệt hỗ trợ) hoặc JPG
+  function drawScaled(source, w, h, max, quality, preferWebP = C.useWebP) {
     const scale = Math.min(1, max / Math.max(w, h));
     const cw = Math.round(w * scale); const ch = Math.round(h * scale);
     const canvas = document.createElement('canvas');
@@ -225,7 +226,16 @@
     ctx.fillRect(0, 0, cw, ch);
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(source, 0, 0, cw, ch);
-    return new Promise((resolve) => canvas.toBlob((b) => resolve({ blob: b, w: cw, h: ch }), 'image/jpeg', quality));
+    const encode = (type, q) => new Promise((resolve) => canvas.toBlob(resolve, type, q));
+    return (async () => {
+      if (preferWebP) {
+        const b = await encode('image/webp', quality);
+        if (b && b.type === 'image/webp') return { blob: b, w: cw, h: ch, ext: 'webp' };
+      }
+      // Safari cũ không xuất được WebP -> JPG (chất lượng JPG cần cao hơn một chút để tương đương)
+      const b = await encode('image/jpeg', preferWebP ? C.jpegQuality : quality);
+      return { blob: b, w: cw, h: ch, ext: 'jpg' };
+    })();
   }
 
   // Lấy khung hình làm ảnh bìa cho video
@@ -239,7 +249,7 @@
       v.onloadedmetadata = () => { v.currentTime = Math.min(1, (v.duration || 2) / 3); };
       v.onseeked = async () => {
         if (!v.videoWidth) return finish(null);
-        const r = await drawScaled(v, v.videoWidth, v.videoHeight, C.thumbSize, 0.8);
+        const r = await drawScaled(v, v.videoWidth, v.videoHeight, C.thumbSize, C.thumbQuality);
         finish({ ...r, vw: v.videoWidth, vh: v.videoHeight, duration: v.duration });
       };
       v.onerror = () => finish(null);
@@ -252,7 +262,7 @@
     try {
       if (item.kind === 'image') {
         const { img, url } = await loadImage(item.file);
-        const r = await drawScaled(img, img.naturalWidth, img.naturalHeight, 320, 0.7);
+        const r = await drawScaled(img, img.naturalWidth, img.naturalHeight, 320, 0.7, false);
         URL.revokeObjectURL(url);
         return URL.createObjectURL(r.blob);
       }
@@ -277,15 +287,18 @@
       const { img, url } = await loadImage(item.file);
       const w = img.naturalWidth; const h = img.naturalHeight;
       let full = { blob: item.file, w, h, ext };
-      const needsConvert = !/^(jpe?g|png|gif|webp)$/.test(ext); // HEIC, AVIF, BMP… -> JPG
-      if (needsConvert || (compress && ext !== 'gif' && (Math.max(w, h) > C.maxImageSize || item.file.size > 1.5 * 1024 * 1024))) {
-        const r = await drawScaled(img, w, h, C.maxImageSize, C.jpegQuality);
-        if (needsConvert || r.blob.size < item.file.size) full = { ...r, ext: 'jpg' };
+      const needsConvert = !/^(jpe?g|png|gif|webp)$/.test(ext); // HEIC, AVIF, BMP… -> WebP/JPG
+      // GIF giữ nguyên để không mất ảnh động
+      if (needsConvert || (compress && ext !== 'gif')) {
+        const r = await drawScaled(img, w, h, C.maxImageSize, C.imageQuality);
+        const resized = r.w < w;
+        if (needsConvert || resized || r.blob.size < item.file.size) full = r;
       }
-      const thumb = await drawScaled(img, w, h, C.thumbSize, 0.8);
+      const thumb = await drawScaled(img, w, h, C.thumbSize, C.thumbQuality);
       URL.revokeObjectURL(url);
       out.media.src = `${dir}/${base}.${full.ext}`;
-      out.media.thumb = `${dir}/thumbs/${base}.jpg`;
+      out.media.thumb = `${dir}/thumbs/${base}.${thumb.ext}`;
+      out.media.bytes = full.blob.size + thumb.blob.size;
       out.media.w = full.w; out.media.h = full.h;
       out.files.push({ path: out.media.src, blob: full.blob }, { path: out.media.thumb, blob: thumb.blob });
     } else {
@@ -293,7 +306,7 @@
       out.files.push({ path: out.media.src, blob: item.file });
       const f = await videoFrame(item.file);
       if (f) {
-        out.media.thumb = `${dir}/thumbs/${base}.jpg`;
+        out.media.thumb = `${dir}/thumbs/${base}.${f.ext}`;
         out.media.w = f.vw; out.media.h = f.vh;
         if (f.duration && isFinite(f.duration)) out.media.duration = Math.round(f.duration);
         out.files.push({ path: out.media.thumb, blob: f.blob });
