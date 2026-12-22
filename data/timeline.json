@@ -2,6 +2,69 @@
   "version": 1,
   "events": [
     {
+      "id": "ev_mxyv4dtjto6yi",
+      "date": "2026-12-19",
+      "title": "Vợ chụp kỉ niệm tuổi 30",
+      "description": "",
+      "createdAt": "2026-12-22T15:32:29.815Z",
+      "media": [
+        {
+          "type": "image",
+          "takenAt": "2026-12-19T14:09:33",
+          "src": "media/2026/12/20261219-mxyv41e11k0d.webp",
+          "thumb": "media/2026/12/thumbs/20261219-mxyv41e11k0d.webp",
+          "bytes": 93296,
+          "w": 1280,
+          "h": 1920
+        },
+        {
+          "type": "image",
+          "takenAt": "2026-12-19T14:18:27",
+          "src": "media/2026/12/20261219-mxyv43kboh7e.webp",
+          "thumb": "media/2026/12/thumbs/20261219-mxyv43kboh7e.webp",
+          "bytes": 60282,
+          "w": 1280,
+          "h": 1920
+        },
+        {
+          "type": "image",
+          "takenAt": "2026-12-19T14:25:01",
+          "src": "media/2026/12/20261219-mxyv45delhcj.webp",
+          "thumb": "media/2026/12/thumbs/20261219-mxyv45delhcj.webp",
+          "bytes": 94840,
+          "w": 1280,
+          "h": 1920
+        },
+        {
+          "type": "image",
+          "takenAt": "2026-12-19T14:27:13",
+          "src": "media/2026/12/20261219-mxyv47j8xc7k.webp",
+          "thumb": "media/2026/12/thumbs/20261219-mxyv47j8xc7k.webp",
+          "bytes": 89930,
+          "w": 1280,
+          "h": 1920
+        },
+        {
+          "type": "image",
+          "takenAt": "2026-12-19T14:44:17",
+          "src": "media/2026/12/20261219-mxyv49ogpdt2.webp",
+          "thumb": "media/2026/12/thumbs/20261219-mxyv49ogpdt2.webp",
+          "bytes": 108094,
+          "w": 1280,
+          "h": 1920
+        },
+        {
+          "type": "image",
+          "takenAt": "2026-12-19T14:46:37",
+          "src": "media/2026/12/20261219-mxyv4bu9b8b9.webp",
+          "thumb": "media/2026/12/thumbs/20261219-mxyv4bu9b8b9.webp",
+          "bytes": 72162,
+          "w": 1280,
+          "h": 1920
+        }
+      ]
+    },
+    {
       "id": "ev_mxtb3imv3lqat",
       "date": "2025-12-03",
       "title": "Sinh nhật con tròn 1 tuổi",
@@ -107,5 +170,5 @@
       ]
     }
   ],
-  "updatedAt": "2026-12-18T18:13:08.385Z"
+  "updatedAt": "2026-12-22T15:32:32.299Z"
 }
